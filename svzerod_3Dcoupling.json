@@ -1,0 +1,293 @@
+{
+  "description": {
+    "model": "Closed-loop circulation coupled to the 3D ventricles. LA -> MV -> J_LV -> AV -> AR_SYS -> VEN_SYS -> RA -> TV -> J_RV -> PV -> AR_PUL -> VEN_PUL -> LA. The ventricles are the 3D model: it sends the cavity outflow to the blocks LV_3D and RV_3D and receives the pressure at the cavity nodes J_LV and J_RV.",
+    "units": "SI: Pa, m^3/s, s",
+    "timing": "cardiac_period 0.705 s = 320 steps of external_step_size, the time step of cycle.xml. The atria activate at t = 0, the start of the cycle.",
+    "initial_condition": "State of the stand-alone 0D model on its limit cycle at t = 0. The cavity pressures are the loads applied in prestrain.xml."
+  },
+  "simulation_parameters": {
+    "coupled_simulation": true,
+    "number_of_time_pts": 5,
+    "external_step_size": 0.002203125,
+    "output_variable_based": true,
+    "output_all_cycles": true,
+    "steady_initial": false,
+    "absolute_tolerance": 1e-09,
+    "maximum_nonlinear_iterations": 100,
+    "cardiac_period": 0.705,
+    "freeze_piecewise_valve_state": true
+  },
+  "external_solver_coupling_blocks": [
+    {
+      "name": "LV_3D",
+      "type": "FLOW",
+      "location": "outlet",
+      "connected_block": "V_LV",
+      "periodic": false,
+      "values": {
+        "Q": [
+          0.0,
+          0.0
+        ],
+        "t": [
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "name": "RV_3D",
+      "type": "FLOW",
+      "location": "outlet",
+      "connected_block": "V_RV",
+      "periodic": false,
+      "values": {
+        "Q": [
+          0.0,
+          0.0
+        ],
+        "t": [
+          0.0,
+          1.0
+        ]
+      }
+    }
+  ],
+  "vessels": [
+    {
+      "vessel_name": "AR_SYS",
+      "vessel_id": 1,
+      "vessel_length": 10.0,
+      "zero_d_element_type": "BloodVesselCRL",
+      "zero_d_element_values": {
+        "C": 5.432087984648038e-09,
+        "R_poiseuille": 101445560.73504359,
+        "L": 666610.0
+      }
+    },
+    {
+      "vessel_name": "VEN_SYS",
+      "vessel_id": 2,
+      "vessel_length": 10.0,
+      "zero_d_element_type": "BloodVesselCRL",
+      "zero_d_element_values": {
+        "C": 2.967993719369897e-07,
+        "R_poiseuille": 39532166.24117125,
+        "L": 66661.0
+      }
+    },
+    {
+      "vessel_name": "AR_PUL",
+      "vessel_id": 3,
+      "vessel_length": 10.0,
+      "zero_d_element_type": "BloodVesselCRL",
+      "zero_d_element_values": {
+        "C": 4.5267218802467494e-08,
+        "R_poiseuille": 5072278.036752179,
+        "L": 66661.0
+      }
+    },
+    {
+      "vessel_name": "VEN_PUL",
+      "vessel_id": 4,
+      "vessel_length": 10.0,
+      "zero_d_element_type": "BloodVesselCRL",
+      "zero_d_element_values": {
+        "C": 7.915639249559516e-08,
+        "R_poiseuille": 4324818.986784134,
+        "L": 66661.0
+      }
+    },
+    {
+      "vessel_name": "V_LV",
+      "vessel_id": 100,
+      "vessel_length": 1.0,
+      "zero_d_element_type": "BloodVessel",
+      "zero_d_element_values": {
+        "R_poiseuille": 1.0
+      }
+    },
+    {
+      "vessel_name": "V_RV",
+      "vessel_id": 101,
+      "vessel_length": 1.0,
+      "zero_d_element_type": "BloodVessel",
+      "zero_d_element_values": {
+        "R_poiseuille": 1.0
+      }
+    }
+  ],
+  "junctions": [
+    {
+      "inlet_blocks": [
+        "AR_SYS"
+      ],
+      "junction_name": "J0",
+      "junction_type": "NORMAL_JUNCTION",
+      "outlet_blocks": [
+        "VEN_SYS"
+      ]
+    },
+    {
+      "inlet_blocks": [
+        "VEN_SYS"
+      ],
+      "junction_name": "J1",
+      "junction_type": "NORMAL_JUNCTION",
+      "outlet_blocks": [
+        "RA"
+      ]
+    },
+    {
+      "inlet_blocks": [
+        "AR_PUL"
+      ],
+      "junction_name": "J2",
+      "junction_type": "NORMAL_JUNCTION",
+      "outlet_blocks": [
+        "VEN_PUL"
+      ]
+    },
+    {
+      "inlet_blocks": [
+        "VEN_PUL"
+      ],
+      "junction_name": "J3",
+      "junction_type": "NORMAL_JUNCTION",
+      "outlet_blocks": [
+        "LA"
+      ]
+    },
+    {
+      "inlet_blocks": [],
+      "junction_name": "J_LV",
+      "junction_type": "NORMAL_JUNCTION",
+      "outlet_blocks": [
+        "V_LV"
+      ]
+    },
+    {
+      "inlet_blocks": [],
+      "junction_name": "J_RV",
+      "junction_type": "NORMAL_JUNCTION",
+      "outlet_blocks": [
+        "V_RV"
+      ]
+    }
+  ],
+  "boundary_conditions": [],
+  "chambers": [
+    {
+      "type": "LinearElastanceChamber",
+      "name": "LA",
+      "values": {
+        "Emax": 19310181.749080084,
+        "Epass": 24787962.422282666,
+        "Vrest": 4e-06
+      },
+      "activation_function": {
+        "type": "two_hill",
+        "t_shift": 0.0,
+        "tau_1": 0.07755,
+        "tau_2": 0.1269,
+        "m1": 1.32,
+        "m2": 13.1
+      }
+    },
+    {
+      "type": "LinearElastanceChamber",
+      "name": "RA",
+      "values": {
+        "Emax": 4271050.439301165,
+        "Epass": 7884273.328908202,
+        "Vrest": 4e-06
+      },
+      "activation_function": {
+        "type": "two_hill",
+        "t_shift": 0.0,
+        "tau_1": 0.07755,
+        "tau_2": 0.1269,
+        "m1": 1.32,
+        "m2": 13.1
+      }
+    }
+  ],
+  "valves": [
+    {
+      "type": "PiecewiseValve",
+      "name": "MV",
+      "params": {
+        "Rmin": 666610.0,
+        "Rmax": 6666100000.0,
+        "upstream_block": "LA",
+        "downstream_block": "J_LV",
+        "freeze_state": true
+      }
+    },
+    {
+      "type": "PiecewiseValve",
+      "name": "AV",
+      "params": {
+        "Rmin": 666610.0,
+        "Rmax": 6666100000.0,
+        "upstream_block": "J_LV",
+        "downstream_block": "AR_SYS",
+        "freeze_state": true
+      }
+    },
+    {
+      "type": "PiecewiseValve",
+      "name": "TV",
+      "params": {
+        "Rmin": 666610.0,
+        "Rmax": 6666100000.0,
+        "upstream_block": "RA",
+        "downstream_block": "J_RV",
+        "freeze_state": true
+      }
+    },
+    {
+      "type": "PiecewiseValve",
+      "name": "PV",
+      "params": {
+        "Rmin": 666610.0,
+        "Rmax": 6666100000.0,
+        "upstream_block": "J_RV",
+        "downstream_block": "AR_PUL",
+        "freeze_state": true
+      }
+    }
+  ],
+  "initial_condition": {
+    "Vc:LA": 3.786503958097746e-05,
+    "pressure:LA:MV": 839.445328757201,
+    "flow:LA:MV": 4.537583926361439e-05,
+    "pressure:AV:AR_SYS": 6542.312552116834,
+    "flow:AV:AR_SYS": -8.600403851681482e-07,
+    "pressure:AR_SYS:J0": 2461.536454606433,
+    "flow:AR_SYS:J0": 4.0726168428919055e-05,
+    "pressure:J0:VEN_SYS": 2461.536454606433,
+    "flow:J0:VEN_SYS": 4.072616842891908e-05,
+    "pressure:VEN_SYS:J1": 447.69582409247806,
+    "flow:VEN_SYS:J1": 5.09492858194279e-05,
+    "pressure:J1:RA": 447.69582409247806,
+    "flow:J1:RA": 5.09492858194279e-05,
+    "Vc:RA": 6.078339719384426e-05,
+    "pressure:RA:TV": 447.69582409247806,
+    "flow:RA:TV": 3.277930146466121e-05,
+    "pressure:PV:AR_PUL": 1274.3591470401414,
+    "flow:PV:AR_PUL": -1.2728796944192842e-07,
+    "pressure:AR_PUL:J2": 1117.6080077619654,
+    "flow:AR_PUL:J2": 3.143910846611645e-05,
+    "pressure:J2:VEN_PUL": 1117.6080077619654,
+    "flow:J2:VEN_PUL": 3.1439108466116245e-05,
+    "pressure:VEN_PUL:J3": 839.445328757201,
+    "flow:VEN_PUL:J3": 6.819094102011216e-05,
+    "pressure:J3:LA": 839.445328757201,
+    "flow:J3:LA": 6.819094102011216e-05,
+    "pressure:J_LV:V_LV": 809.1311356138234,
+    "pressure:J_RV:V_RV": 425.83512689337437,
+    "flow:V_LV:LV_3D": 0.0,
+    "flow:V_RV:RV_3D": 0.0
+  }
+}
